@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Argent Coast</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#dfe5e6" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1c2a2e" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/fonts.css">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#dfe5e6,#1c2a2e);--ink:light-dark(#10272c,#e8f0f0);--sea:light-dark(#12474f,#0a2328);--card:light-dark(#fff,#18383f);--soft:light-dark(#4b6166,#a9bfc2);--line:light-dark(#cfd9da,#34555c);--red:light-dark(#b3182d,#ff8d8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--sea)}
+body{margin:0;background:var(--sea);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;min-height:44px;padding:0 14px;background:none}
+:focus-visible{outline:3px solid #e8a33d;outline-offset:2px}
+[hidden]{display:none!important}
+.main{background:#b3182d;color:#fff;font-weight:700}
+.line{border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><link rel="stylesheet" href="combat.css"></head><body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.top h1{flex:1 1 220px}.top .line{border-color:var(--soft)}
+header{background:var(--sky);padding:20px 16px 0}
+h1{font-size:clamp(34px,6vw,48px)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+#q{flex:1 1 130px;height:44px;border:1px solid var(--soft);border-radius:6px;padding:0 12px;background:var(--card)}
+.seg{display:flex;border:1px solid var(--soft);border-radius:6px;overflow:hidden}
+.seg button{border-radius:0}.seg [aria-pressed=true]{background:var(--ink);color:var(--sky);font-weight:700}
+.wave{display:block;width:calc(100% + 32px);margin:10px -16px -1px;height:34px;fill:var(--sea)}
+</style>
+<header><div class="top"><h1>The Argent Coast</h1><button class="main" id="install" hidden>Install</button><button class="line" id="backup">Backup</button></div>
+<nav class="tabs" aria-label="Tabs"><button data-tab="factions">Faction board</button><button data-tab="combat">Combat</button></nav>
+<div class="tools" id="tools">
+<div class="seg" role="group" aria-label="Group cards by"><button id="v-faction" data-view="faction">Factions</button><button id="v-stage" data-view="stage">Stages</button></div>
+<input id="q" type="search" placeholder="Search cards" aria-label="Search cards">
+<button class="main" id="add">Add action</button></div>
+<svg class="wave" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V18Q50 0 100 18T200 18T300 18T400 18T500 18T600 18T700 18T800 18T900 18T1000 18T1100 18T1200 18V34Z"/></svg>
+</header>
+<style>
+#board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding:10px 16px 90px;scroll-snap-type:x proximity;scroll-padding:16px;min-height:60vh}
+#board.drag{scroll-snap-type:none}
+.col{flex:1 0 min(310px,84vw);max-width:420px;scroll-snap-align:start}
+.flag{color:#fff;background:var(--c);padding:12px 14px 24px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%);display:flex;gap:8px;align-items:flex-start}
+.flag>div{flex:1}.flag h2{font-size:26px;overflow-wrap:anywhere}.flag p{margin:4px 0 0;font-size:15px}
+.flag button{background:#0003;font-size:15px}
+.list{display:grid;gap:10px;min-height:70px;padding:10px 0}
+.card{background:var(--card);border-radius:8px;padding:6px 6px 10px 14px;box-shadow:0 2px 0 #0004}
+.card.ghost{opacity:.35}.card.done{opacity:.72}
+.head{display:flex;align-items:flex-start}
+.title{flex:1;text-align:start;font-weight:700;font-size:18px;line-height:1.2;padding:11px 0;overflow-wrap:anywhere}
+.grip{touch-action:none;cursor:grab;width:44px;padding:0;color:var(--soft);display:grid;place-items:center}
+.card p{margin:0 8px 6px 0;color:var(--soft);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.steps{margin:4px 8px 0 0;border-top:1px solid var(--line);padding-top:6px}
+.steps b{font-size:15px}
+.steps label{display:flex;gap:10px;align-items:center;min-height:40px;line-height:1.2;overflow-wrap:anywhere}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#b3182d}
+.steps :checked+span{text-decoration:line-through;color:var(--soft)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 8px 0 0;font-size:15px;color:var(--soft)}
+.foot select,dialog select{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);padding:0 8px}
+.own{font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center}.own i{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid var(--line)}
+.more{width:100%;color:#fff;border:1px dashed #ffffff80}
+.msg{color:#fff;font-size:20px;max-width:32em;padding:20px 0}
+</style>
+<main id="board" aria-label="Faction board"><p class="msg" id="msg">Loading your board…</p></main>
+<style>
+dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 20px));max-height:92dvh;padding:18px 16px;overflow:auto}
+dialog::backdrop{background:#04161ab8}
+dialog h2{font-size:30px;margin-bottom:10px}
+.f{display:block;margin-bottom:12px;font-weight:700}
+.f input,.f textarea,.f select,.st input[type=text]{display:block;width:100%;margin-top:4px;border:1px solid var(--soft);border-radius:6px;background:var(--card);padding:10px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.st{display:flex;gap:6px;align-items:center;margin-bottom:6px}.st input[type=text]{margin:0;flex:1}.st button{padding:0 10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts .sp{flex:1}
+.del{color:var(--red)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.sw button{width:44px;padding:0;background:var(--c);border:3px solid transparent}.sw [aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+#toast{position:fixed;left:50%;bottom:16px;translate:-50% 0;background:#10272c;color:#fff;border:1px solid #ffffff50;border-radius:8px;padding:6px 8px 6px 16px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 24px);z-index:9}
+#toast button{font-weight:700;text-decoration:underline}
+</style>
+<main id="combat" aria-label="Combat" hidden>
+<p class="msg" id="ct-msg">Loading combat…</p>
+<div id="fight" hidden>
+<div id="turn"><button id="now"></button><button class="ghosty" id="prev">Back</button><button class="main" id="next">Start combat</button></div>
+<div class="bar"><button class="ghosty" id="ct-init">Set initiative</button><button class="ghosty" id="ct-add">Add combatant</button><button class="ghosty" id="ct-reset">Reset or rest</button></div>
+<div class="fight"><section class="map" aria-label="Battle grid"><div class="gwrap" id="gwrap"><div id="grid"></div></div><div class="hint" id="hint" aria-live="polite"></div><div class="off" id="off"></div>
+<div class="size"><label for="g-cols">Grid</label><input id="g-cols" type="number" inputmode="numeric" min="4" max="40" aria-label="Squares across"><span>by</span><input id="g-rows" type="number" inputmode="numeric" min="4" max="40" aria-label="Squares down"><span>squares</span></div></section>
+<section id="fighters" aria-label="Initiative order"></section></div></div></main>
+<dialog class="ct" id="ed" aria-labelledby="eh"><form id="ef"><h2 id="eh"></h2>
+<label class="f">Name<input id="e-name" required maxlength="60" autocomplete="off"></label>
+<div class="tri"><label class="f">Side<select id="e-kind"><option value="enemy">Enemy</option><option value="pc">Player</option><option value="ally">Ally</option></select></label><label class="f">Size<select id="e-size"><option value="1">Medium</option><option value="2">Large</option><option value="3">Huge</option><option value="4">Giant</option></select></label><label class="f">AC<input id="e-ac" type="number" inputmode="numeric"></label>
+<label class="f">Max HP<input id="e-max" type="number" inputmode="numeric" min="0"></label><label class="f">HP now<input id="e-hp" type="number" inputmode="numeric" min="0"></label><label class="f">Temp HP<input id="e-temp" type="number" inputmode="numeric" min="0"></label>
+<label class="f">Initiative<input id="e-init" type="number" step="any"></label><label class="f">Init bonus<input id="e-mod" type="number"></label><label class="f" id="e-qtyw">How many<input id="e-qty" type="number" inputmode="numeric" min="1" max="20"></label></div>
+<details><summary class="chk"><b>Spell slots</b></summary><div class="nine" id="e-slots"></div>
+<div class="tri"><label class="f">Fill for<select id="e-type"><option value="full">Full caster</option><option value="half">Half caster</option><option value="pact">Warlock</option></select></label><label class="f">Level<input id="e-lvl" type="number" inputmode="numeric" min="1" max="20" value="5"></label><button type="button" class="line" id="e-fill" style="align-self:center">Fill slots</button></div></details>
+<label class="f">Notes<textarea id="e-note" rows="2"></textarea></label>
+<div class="acts"><button type="button" class="del" id="e-del">Remove</button><span class="sp"></span><button type="button" class="line" data-close>Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog class="ct" id="hd" aria-labelledby="hh"><form id="hf"><h2 id="hh"></h2><p id="h-now"></p><label class="f">Amount<input id="h-n" type="number" inputmode="numeric" min="0"></label><div class="acts"><button class="main" data-h="dmg">Damage</button><button type="button" class="line" data-h="heal">Heal</button><button type="button" class="line" data-h="temp">Temp HP</button><span class="sp"></span><button type="button" data-close>Cancel</button></div></form></dialog>
+<dialog class="ct" id="kd" aria-labelledby="ch"><h2 id="ch"></h2><div class="tog" id="ctog"></div><div class="acts"><span class="sp"></span><button class="main" data-close>Done</button></div></dialog>
+<dialog class="ct" id="id" aria-labelledby="ih"><form id="if"><h2 id="ih">Initiative</h2><div id="ilist"></div><div class="acts"><button type="button" class="line" id="i-all">Roll for non-players</button><span class="sp"></span><button type="button" class="line" data-close>Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog class="ct" id="rd" aria-labelledby="rh"><h2 id="rh">Reset or rest</h2><p><b>New fight</b> removes enemies and clears initiative and rounds. Players and allies keep their health, slots, conditions and positions.</p><p><b>Long rest</b> restores every player's health and spell slots.</p><div class="acts"><button class="main" id="r-new">New fight</button><button class="line" id="r-rest">Long rest</button><span class="sp"></span><button data-close>Cancel</button></div></dialog>
+<dialog id="bd" aria-labelledby="bdh"><h2 id="bdh">Backup</h2>
+<p>Your board is saved only on this device. Save a file now and then, or use one to move the board to another device.</p>
+<label class="f">Load a backup file<input id="b-file" type="file" accept=".json,application/json"></label>
+<p id="b-say" role="status"></p>
+<div class="acts"><button class="line" id="b-save">Save a backup</button><button class="main" id="b-ok" hidden>Replace my board</button><button class="line" id="b-undo" hidden>Undo</button><span class="sp"></span><button data-close>Close</button></div></dialog>
+<dialog id="cd" aria-labelledby="cdh"><form id="cf"><h2 id="cdh">Action</h2>
+<label class="f">What are they doing?<input id="c-title" required maxlength="140" autocomplete="off"></label>
+<div class="two"><label class="f">Faction<select id="c-faction"></select></label><label class="f">Stage<select id="c-stage"></select></label></div>
+<label class="f">Notes<textarea id="c-note" rows="3"></textarea></label>
+<div class="f" style="margin:0 0 6px">Steps to stop it</div><div id="c-steps"></div>
+<button type="button" class="line" id="c-addstep">Add step</button>
+<label class="chk"><input type="checkbox" id="c-known">The party knows about this</label>
+<div class="acts"><button type="button" class="del" id="c-del">Delete</button><span class="sp"></span><button type="button" class="line" data-close>Cancel</button><button class="main">Save</button></div></form></dialog>
+<dialog id="fd" aria-labelledby="fdh"><form id="ff"><h2 id="fdh">Faction</h2>
+<label class="f">Name<input id="f-name" required maxlength="60" autocomplete="off"></label>
+<label class="f">Goal<textarea id="f-goal" rows="2"></textarea></label>
+<div class="f" style="margin:0">Pennant colour</div><div class="sw" id="f-sw"></div>
+<div class="acts" id="f-move"><button type="button" class="line" data-shift="-1">Move left</button><button type="button" class="line" data-shift="1">Move right</button></div>
+<div class="acts"><button type="button" class="del" id="f-del">Delete</button><span class="sp"></span><button type="button" class="line" data-close>Cancel</button><button class="main">Save</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+<script src="vendor/Sortable.min.js"></script>
+<script src="store.js"></script>
+<script src="combat.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STAGES=[['plotting','Plotting','#55606e'],['underway','Underway','#a8481a'],['stopped','Stopped','#17694f'],['succeeded','Succeeded','#7d1230']];
+const COLORS=[['#a3152a','Crimson'],['#5b3a8c','Violet'],['#8a5a0b','Brass'],['#1f5fa8','Blue'],['#2f6b3a','Green'],['#56626b','Slate']];
+const color=c=>COLORS.some(x=>x[0]===c)?c:'#56626b',hue=s=>(STAGES.find(x=>x[0]===s)||STAGES[0])[2];
+let db=null,cards=[],facs=[],got={},view='faction',q='',draft=null,fdraft=null,dragging=false,late=false,sorts=[],timer=0;
+try{view=localStorage.getItem('fb-view')==='stage'?'stage':'faction'}catch{}
+const key=()=>view==='faction'?'pos':'spos',num=v=>Number(v)||0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const steps=c=>Array.isArray(c.steps)?c.steps:[];
+const inCol=(id,all)=>cards.filter(c=>(view==='faction'?c.faction:c.stage)===id&&(all||hit(c))).sort((a,b)=>num(a[key()])-num(b[key()]));
+const hit=c=>!q||[c.title,c.note,facs.find(f=>f.id===c.faction)?.name,...steps(c).map(s=>s.t)].join(' ').toLowerCase().includes(q);
+function toast(t,label,fn){const e=$('toast'),b=e.lastElementChild;e.firstElementChild.textContent=t;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{e.hidden=true;fn()};e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,7000)}
+const queue={};
+function save(col,o){const {id,...d}=o,p=col+'/'+id,data=JSON.parse(JSON.stringify(d));
+  return queue[p]=(queue[p]||Promise.resolve()).then(()=>db.doc(p).set(data)).catch(()=>toast('That change was not saved. Check your connection and try again.'))}
+const remove=(col,id)=>{const p=col+'/'+id;return queue[p]=(queue[p]||Promise.resolve()).then(()=>db.doc(p).delete()).catch(()=>toast('Could not delete that. Try again.'))};
+function put(c){const i=cards.findIndex(x=>x.id===c.id);i<0?cards.push(c):cards[i]=c;render();save('cards',c)}
+function cardHtml(c){const s=steps(c),n=s.filter(x=>x.done).length,f=facs.find(x=>x.id===c.faction);
+  return `<article class="card ${c.stage==='stopped'?'done':''}" data-id="${esc(c.id)}"><div class="head"><button class="title" data-edit>${esc(c.title)}</button><button class="grip" aria-label="Drag to move ${esc(c.title)}, or use the arrow keys"><svg width="16" height="20" fill="currentColor" aria-hidden="true">${[3,10,17].map(y=>`<circle cx="4" cy="${y}" r="2"/><circle cx="12" cy="${y}" r="2"/>`).join('')}</svg></button></div>
+${c.note?`<p>${esc(c.note)}</p>`:''}${s.length?`<div class="steps"><b>To stop it: ${n} of ${s.length} done</b>${s.map((x,i)=>`<label><input type="checkbox" data-step="${i}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label>`).join('')}</div>`:''}
+<div class="foot">${view==='faction'?`<select data-stage aria-label="Stage">${STAGES.map(t=>`<option value="${t[0]}" ${t[0]===c.stage?'selected':''}>${t[1]}</option>`).join('')}</select>`:`<span class="own" style="--c:${color(f?.color)}"><i></i>${esc(f?.name||'No faction')}</span>`}<span>${c.known?'Party knows':'Secret from party'}</span></div></article>`}
+function render(){
+  if(dragging){late=true;return}
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
+  if(!got.cards||!got.factions)return;
+  const B=$('board'),x=B.scrollLeft;sorts.forEach(s=>s.destroy());sorts=[];
+  const cols=view==='faction'?facs.map(f=>({id:f.id,name:f.name,sub:f.goal,c:color(f.color)})):STAGES.map(s=>({id:s[0],name:s[1],c:s[2]}));
+  B.innerHTML=(cols.length?'':'<p class="msg">No factions yet. Add the first one, then give it actions to track.</p>')+cols.map(k=>{const l=inCol(k.id);return `<section class="col"><div class="flag" style="--c:${k.c}"><div><h2>${esc(k.name)}</h2>${k.sub?`<p>${esc(k.sub)}</p>`:''}</div>${view==='faction'?`<button data-fac="${esc(k.id)}" aria-label="Edit ${esc(k.name)}">Edit</button>`:''}</div><div class="list" data-col="${esc(k.id)}">${l.map(cardHtml).join('')}</div><button class="more" data-new="${esc(k.id)}">Add action</button></section>`}).join('')+(view==='faction'?'<section class="col"><button class="more" data-newfac>Add faction</button></section>':'');
+  B.scrollLeft=x;
+  if(window.Sortable)for(const l of B.querySelectorAll('.list'))sorts.push(new Sortable(l,{group:'cards',handle:'.grip',draggable:'.card',ghostClass:'ghost',animation:150,forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,scroll:true,bubbleScroll:true,scrollSensitivity:70,
+    onStart(){dragging=true;B.classList.add('drag')},
+    onEnd(e){dragging=false;late=false;B.classList.remove('drag');place(e.item.dataset.id,e.to.dataset.col,e.item.previousElementSibling?.dataset.id,e.item.nextElementSibling?.dataset.id)}}));
+}
+function place(id,col,prev,next){const c=cards.find(x=>x.id===id);if(!c)return render();
+  const k=key(),P=cards.find(x=>x.id===prev),N=cards.find(x=>x.id===next),p=P?num(P[k]):null,n=N?num(N[k]):null;
+  const pos=p===null&&n===null?1000:p===null?n-1000:n===null?p+1000:(p+n)/2;
+  put({...c,[view==='faction'?'faction':'stage']:col,[k]:pos})}
+const end=(f,v,k)=>Math.max(0,...cards.filter(c=>c[f]===v).map(c=>num(c[k])))+1000;
+/* card editor */
+function drawSteps(){$('c-steps').innerHTML=draft.steps.map((s,i)=>`<div class="st"><input type="checkbox" data-d="${i}" aria-label="Step ${i+1} done" ${s.done?'checked':''}><input type="text" id="c-step-${i}" data-t="${i}" aria-label="Step ${i+1}" value="${esc(s.t)}"><button type="button" class="line" data-up="${i}" aria-label="Move step ${i+1} up" ${i?'':'disabled'}>Up</button><button type="button" class="del" data-x="${i}" aria-label="Remove step ${i+1}">Remove</button></div>`).join('')}
+function openCard(d){draft=d;$('cdh').textContent=d.id?'Edit action':'New action';$('c-del').hidden=!d.id;
+  $('c-faction').innerHTML=facs.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+  $('c-stage').innerHTML=STAGES.map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('');
+  for(const k of ['title','note','faction','stage'])$('c-'+k).value=d[k]||'';$('c-known').checked=!!d.known;drawSteps();if(!$('cd').open)$('cd').showModal()}
+function newCard(col){if(!facs.length)return openFac({name:'',goal:'',color:COLORS[0][0]});openCard({title:'',note:'',steps:[{t:'',done:false}],known:false,faction:view==='faction'&&col||facs[0].id,stage:view==='stage'&&col||'plotting'})}
+const editCard=c=>openCard({...JSON.parse(JSON.stringify(c)),steps:steps(c).map(s=>({...s}))});
+$('cf').addEventListener('input',e=>{const t=e.target;if(t.dataset.t)draft.steps[t.dataset.t].t=t.value;else if(t.dataset.d)draft.steps[t.dataset.d].done=t.checked;else if(t.id==='c-known')draft.known=t.checked;else draft[t.id.slice(2)]=t.value});
+const addStep=()=>{draft.steps.push({t:'',done:false});drawSteps();$('c-step-'+(draft.steps.length-1)).focus()};
+$('c-addstep').onclick=addStep;
+$('c-steps').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.t){e.preventDefault();addStep()}});
+$('c-steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)draft.steps.splice(b.dataset.x,1);else{const i=+b.dataset.up;[draft.steps[i-1],draft.steps[i]]=[draft.steps[i],draft.steps[i-1]]}drawSteps()});
+$('cf').onsubmit=e=>{e.preventDefault();const old=cards.find(c=>c.id===draft.id),d={...draft,title:draft.title.trim(),steps:draft.steps.filter(s=>s.t.trim())};if(!d.title)return $('c-title').focus();
+  if(!old||old.faction!==d.faction)d.pos=end('faction',d.faction,'pos');else d.pos=old.pos;
+  if(!old||old.stage!==d.stage)d.spos=end('stage',d.stage,'spos');else d.spos=old.spos;
+  d.id||=uid();$('cd').close();put(d)};
+$('c-del').onclick=()=>{const c=cards.find(x=>x.id===draft.id);$('cd').close();if(!c)return;cards=cards.filter(x=>x!==c);render();remove('cards',c.id);toast('Action deleted.','Undo',()=>put(c))};
+/* faction editor */
+function drawSw(){$('f-sw').innerHTML=COLORS.map(c=>`<button type="button" style="--c:${c[0]}" data-c="${c[0]}" aria-label="${c[1]}" aria-pressed="${c[0]===fdraft.color}"></button>`).join('')}
+function openFac(f){fdraft={...f};$('fdh').textContent=f.id?'Edit faction':'New faction';$('f-name').value=f.name||'';$('f-goal').value=f.goal||'';$('f-del').hidden=$('f-move').hidden=!f.id;drawSw();if(!$('fd').open)$('fd').showModal()}
+$('ff').addEventListener('input',e=>{fdraft[e.target.id.slice(2)]=e.target.value});
+$('f-sw').onclick=e=>{const c=e.target.dataset.c;if(c){fdraft.color=c;drawSw()}};
+function putFac(f){facs=[...facs.filter(x=>x.id!==f.id),f].sort((a,b)=>num(a.pos)-num(b.pos));render();save('factions',f)}
+$('ff').onsubmit=e=>{e.preventDefault();const f={...fdraft,name:fdraft.name.trim()};if(!f.name)return;f.pos??=Math.max(0,...facs.map(x=>num(x.pos)))+1000;f.id||=uid();$('fd').close();putFac(f)};
+$('f-move').onclick=e=>{const d=+e.target.dataset.shift;if(!d)return;const i=facs.findIndex(f=>f.id===fdraft.id),o=facs[i+d];if(!o)return toast('Already at the end of the board.');const me=facs[i],a=me.pos,b=o.pos;fdraft.pos=b;putFac({...me,pos:b});putFac({...o,pos:a})};
+$('f-del').onclick=()=>{const n=cards.filter(c=>c.faction===fdraft.id).length;if(n)return toast(`Move or delete this faction's ${n} action${n>1?'s':''} first.`);const f=facs.find(x=>x.id===fdraft.id);$('fd').close();if(!f)return;facs=facs.filter(x=>x!==f);render();remove('factions',f.id);toast('Faction deleted.','Undo',()=>putFac(f))};
+for(const d of [$('cd'),$('fd')]){d.addEventListener('close',()=>{draft=fdraft=null});d.querySelector('[data-close]').onclick=()=>d.close()}
+/* board events */
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.card')?.dataset.id;
+  if('edit' in b.dataset)editCard(cards.find(c=>c.id===id));else if(b.dataset.new)newCard(b.dataset.new);else if('newfac' in b.dataset)openFac({name:'',goal:'',color:COLORS[facs.length%COLORS.length][0]});else if(b.dataset.fac)openFac(facs.find(f=>f.id===b.dataset.fac))});
+$('board').addEventListener('change',e=>{const t=e.target,c=cards.find(x=>x.id===t.closest('.card')?.dataset.id);if(!c)return;
+  if('stage' in t.dataset)return put({...c,stage:t.value,spos:end('stage',t.value,'spos')});
+  if(t.dataset.step){const s=steps(c).map((x,i)=>i===+t.dataset.step?{...x,done:t.checked}:x);put({...c,steps:s});
+    if(s.every(x=>x.done)&&c.stage!=='stopped')toast('Every step is done.','Mark as stopped',()=>{const n=cards.find(x=>x.id===c.id);if(n)put({...n,stage:'stopped',spos:end('stage','stopped','spos')})})}});
+$('board').addEventListener('keydown',e=>{if(!e.target.classList.contains('grip'))return;const el=e.target.closest('.card'),id=el.dataset.id,L=el.parentElement,ids=[...L.children].map(x=>x.dataset.id),i=ids.indexOf(id);
+  if(e.key==='ArrowUp'&&i>0)place(id,L.dataset.col,ids[i-2],ids[i-1]);
+  else if(e.key==='ArrowDown'&&i<ids.length-1)place(id,L.dataset.col,ids[i+1],ids[i+2]);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const a=[...document.querySelectorAll('.list')],t=a[a.indexOf(L)+(e.key==='ArrowLeft'?-1:1)];if(!t)return;place(id,t.dataset.col,t.lastElementChild?.dataset.id)}
+  else return;
+  e.preventDefault();[...document.querySelectorAll('.card')].find(x=>x.dataset.id===id)?.querySelector('.grip').focus()});
+$('add').onclick=()=>newCard();
+$('q').oninput=e=>{q=e.target.value.trim().toLowerCase();render()};
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=b.dataset.view;try{localStorage.setItem('fb-view',view)}catch{}$('board').scrollLeft=0;render()};
+/* tabs */
+let tab='factions';try{tab=localStorage.getItem('fb-tab')||tab}catch{}
+function show(t){tab=t==='combat'?t:'factions';for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);$('board').hidden=$('tools').hidden=tab==='combat';$('combat').hidden=tab!=='combat';try{localStorage.setItem('fb-tab',tab)}catch{}if(tab==='combat')window.CT?.fit()}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{location.hash=b.dataset.tab;show(b.dataset.tab)};
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='combat'||h==='factions')show(h)};
+addEventListener('hashchange',fromHash);show(tab);fromHash();
+/* data */
+const fail=t=>{if($('msg'))$('msg').textContent=t};
+function listen(col,apply){const wait=setTimeout(()=>fail('Your board is taking a while to load. Check your connection.'),10000);
+  db.collection(col).onSnapshot(s=>{clearTimeout(wait);if(!s.docs.length&&s.metadata?.fromCache)return;
+    const rows=s.docs.map(d=>({...d.data(),id:d.id})),sig=JSON.stringify(rows.sort((a,b)=>num(a.pos)-num(b.pos)||(a.id<b.id?-1:1)));
+    if(got[col]===sig)return;got[col]=sig;apply(rows);render()},()=>{clearTimeout(wait);fail('The saved board could not be read on this device.')})}
+async function start(s){
+  if(s.view)view=s.view;if(s.q){$('q').value=s.q;q=s.q.toLowerCase()}render();
+  db=await window.claude?.use?.('db').catch(()=>null);
+  if(!db){fail('This browser cannot save the board.');$('ct-msg').textContent='This browser cannot save the board.';$('add').disabled=true;return}
+  window.CT?.start({db,save,remove,toast,esc,uid},s.ct);
+  let once=0;const back=()=>{if(once||!got.cards||!got.factions)return;once=1;if(s.draft)openCard(s.draft);else if(s.fdraft)openFac(s.fdraft)};
+  listen('factions',r=>{facs=r;setTimeout(back)});listen('cards',r=>{cards=r;setTimeout(back)})}
+window.claude?.hot?.snapshot(()=>({view,q:$('q').value,draft,fdraft,ct:window.CT?.snap()}));
+window.claude?.hot?.ready?window.claude.hot.ready(d=>start(d||{})):start(window.claude?.hot?.data??{});
+}
+</script><script src="app.js"></script>
+</body></html>

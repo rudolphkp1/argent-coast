@@ -1,0 +1,40 @@
+.tabs{display:flex;gap:4px;margin-top:8px;border-bottom:1px solid var(--soft)}
+.tabs button{font-size:18px;border-radius:6px 6px 0 0;border-bottom:4px solid transparent}
+.tabs [aria-pressed=true]{font-weight:700;border-color:#b3182d}
+.tools{margin-top:10px}
+#combat{padding:0 16px 90px;color:#fff}
+#turn{position:sticky;top:0;z-index:5;background:var(--sea);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+#now{flex:1 1 110px;text-align:start;padding:0;line-height:1.15}
+#now b{display:block;font:600 28px/1.05 "Grenze Gotisch",Georgia,serif;overflow-wrap:anywhere}
+.ghosty{border:1px solid #ffffff80;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.fight{display:grid;gap:18px}
+@media(min-width:900px){.fight{grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);align-items:start}.map{position:sticky;top:72px}}
+.gwrap{overflow:auto;border-radius:8px;max-height:75vh}
+#grid{position:relative;--l:light-dark(#b9c8ca,#2f5661);background-color:light-dark(#edf2f1,#113038);background-image:linear-gradient(var(--l) 1px,transparent 1px),linear-gradient(90deg,var(--l) 1px,transparent 1px);background-size:var(--s) var(--s);border:solid var(--l);border-width:0 1px 1px 0;box-sizing:content-box;user-select:none}
+.tok{min-height:0;padding:0;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:14px;line-height:1;border:2px solid #fff;touch-action:none;box-shadow:0 1px 3px #0008;-webkit-user-select:none}
+#grid .tok{position:absolute;width:calc(var(--s)*var(--n) - 4px);height:calc(var(--s)*var(--n) - 4px);left:calc(var(--s)*var(--x) + 2px);top:calc(var(--s)*var(--y) + 2px);font-size:max(13px,calc(var(--s)*.36))}
+.tok.enemy{border-radius:22%}
+.tok.turn{border-color:#ffc14d;box-shadow:0 0 0 3px #ffc14d,0 2px 5px #000a}
+.tok.sel{outline:3px dashed light-dark(#10272c,#fff);outline-offset:3px}
+.tok.down{opacity:.45;text-decoration:line-through}
+.hint{margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}
+.off{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.off .tok{width:44px;height:44px;flex:none}
+.size{display:flex;gap:8px;align-items:center;margin-top:10px}.size input{width:72px;height:44px;border-radius:6px;border:1px solid #ffffff80;background:none;color:#fff;padding:0 8px}
+#fighters{display:grid;gap:10px}
+.fighter{background:var(--card);color:var(--ink);border-radius:8px;padding:10px 12px;scroll-margin-top:90px}
+.fighter.turn{box-shadow:0 0 0 4px #ffc14d}.fighter.down{opacity:.75}
+.r{display:flex;gap:10px;align-items:center}
+.ini{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--c);color:#fff;font-weight:700;font-size:21px;padding:0}
+.nm{flex:1;text-align:start;padding:0;font-weight:700;font-size:20px;line-height:1.1;overflow-wrap:anywhere}.nm small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.hp{border:1px solid var(--line);font-weight:700;white-space:nowrap;padding:0 12px}
+.meter{height:8px;border-radius:4px;background:var(--line);margin:8px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:#17805f}.meter .mid{background:#c77a12}.meter .low{background:#c4203a}
+.sl{display:flex;flex-wrap:wrap;gap:0 16px}.sl>div{display:flex;align-items:center}.sl span{font-size:15px;margin-right:4px}
+.pip{width:32px;min-height:38px;padding:0;display:grid;place-items:center}.pip i{width:18px;height:18px;border-radius:50%;border:2px solid var(--red)}.pip.on i{background:var(--red)}
+.cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.cs button{min-height:38px;font-size:15px;padding:0 10px}.chip{background:light-dark(#f3d9dd,#5d1f2c);font-weight:700}
+.fighter p{margin:6px 0 0;color:var(--soft);font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:0 10px}
+.nine{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:0 8px}
+.tog{display:flex;flex-wrap:wrap;gap:8px}.tog [aria-pressed=true]{background:#b3182d;color:#fff;font-weight:700}
+#ilist .r{margin-bottom:8px}#ilist label{flex:1;font-weight:700;overflow-wrap:anywhere}#ilist input,#h-n{width:84px;height:46px;border:1px solid var(--soft);border-radius:6px;background:var(--card);padding:0 10px}
+#h-n{width:100%;font-size:26px;height:60px}
